@@ -1,0 +1,402 @@
+@import "tailwindcss";
+
+/* ──────────────────────────────────────────────────────────────
+   Design tokens. Keep in sync with src/theme/palette.ts, which
+   mirrors these values for SVG and canvas drawing.
+   ────────────────────────────────────────────────────────────── */
+@theme {
+  --color-cream-50: #fffaf3;
+  --color-cream-100: #fdf4e6;
+  --color-cream-200: #f8e8cf;
+  --color-cream-300: #f0d7b0;
+
+  --color-lavender-50: #f6f3fd;
+  --color-lavender-100: #ece6fa;
+  --color-lavender-200: #dcd1f4;
+  --color-lavender-300: #c4b3ea;
+  --color-lavender-400: #a893dc;
+  --color-lavender-500: #8b74c8;
+  --color-lavender-600: #6f5aa9;
+
+  --color-blush-50: #fff3f5;
+  --color-blush-100: #fde6ea;
+  --color-blush-200: #f9cfd7;
+  --color-blush-300: #f2adbb;
+  --color-blush-400: #e88b9f;
+  --color-blush-500: #d96a84;
+
+  --color-midnight-300: #7c80b8;
+  --color-midnight-400: #565a94;
+  --color-midnight-500: #383c75;
+  --color-midnight-600: #272a5b;
+  --color-midnight-700: #1c1e47;
+  --color-midnight-800: #141535;
+  --color-midnight-900: #0d0e26;
+  --color-midnight-950: #08081a;
+
+  --color-gold-300: #f1d79c;
+  --color-gold-400: #e6c07a;
+  --color-gold-500: #d4a24c;
+  /* Deeper golds, readable as text on the cream storybook pages. */
+  --color-gold-600: #b5832f;
+  --color-gold-700: #8f6322;
+
+  /* Warm brown "ink" for text and line art on cream pages (Chapter 01). */
+  --color-ink-400: #a58467;
+  --color-ink-500: #8a6648;
+  --color-ink-600: #6f4e33;
+  --color-ink-700: #5a3d26;
+  --color-ink-800: #47301d;
+  --color-ink-900: #352315;
+
+  --font-display: "Fraunces Variable", "Iowan Old Style", Georgia, serif;
+  /* Engraved Roman capitals for names and big titles (Cinzel has no lowercase). */
+  --font-title: "Cinzel Variable", "Trajan Pro", "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Nunito Variable", ui-rounded, system-ui, sans-serif;
+  --font-hand: "Caveat Variable", "Segoe Print", "Bradley Hand", cursive;
+
+  --ease-story: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+    /* No `scroll-behavior: smooth` here: it fights ScrollTrigger's
+       measurements. Smooth jumps are done in JS (see StoryProgress). */
+  }
+
+  body {
+    @apply min-h-svh bg-midnight-900 font-sans text-cream-50 antialiased;
+    text-rendering: optimizeLegibility;
+    /* Decorations may drift past the edges; never let them cause sideways scrolling. */
+    overflow-x: clip;
+  }
+
+  /* Fraunces' SOFT axis gives the rounded, storybook letterforms. */
+  .font-display {
+    font-variation-settings: "SOFT" 100;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-lavender-300) 45%, transparent);
+    color: var(--color-cream-50);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold-300);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────
+   Character animation (blink, breathe, hair sway).
+   transform-box keeps transform-origin relative to each shape.
+   ────────────────────────────────────────────────────────────── */
+@keyframes nila-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  94.5% { transform: scaleY(0.08); }
+}
+
+@keyframes nila-breathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.6px); }
+}
+
+@keyframes nila-sway {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(1.4deg); }
+}
+
+@keyframes wing-flap {
+  0%, 100% { transform: scaleX(1); }
+  50% { transform: scaleX(0.28); }
+}
+
+@keyframes cue-drift {
+  0%, 100% { transform: translateY(0); opacity: 0.55; }
+  50% { transform: translateY(6px); opacity: 1; }
+}
+
+/* Ambience: everything below animates only opacity and transform, so the
+   browser can run it off the main thread. */
+@keyframes star-twinkle {
+  0%, 100% { opacity: var(--star-max, 0.9); transform: scale(1); }
+  50% { opacity: var(--star-min, 0.15); transform: scale(0.6); }
+}
+
+@keyframes sparkle-twinkle {
+  0%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1) rotate(45deg); }
+}
+
+@keyframes firefly-drift {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  33% { transform: translate3d(var(--fx1), var(--fy1), 0); }
+  66% { transform: translate3d(var(--fx2), var(--fy2), 0); }
+}
+
+@keyframes firefly-glow {
+  0%, 100% { opacity: 0.1; }
+  50% { opacity: 1; }
+}
+
+@keyframes soft-breathe {
+  0%, 100% { opacity: 0.55; transform: scale(0.97); }
+  50% { opacity: 1; transform: scale(1.03); }
+}
+
+@keyframes cta-shimmer {
+  0%, 55% { transform: translateX(-120%) skewX(-18deg); }
+  100% { transform: translateX(420%) skewX(-18deg); }
+}
+
+@keyframes journey-light {
+  0% { transform: translateX(0); opacity: 0; }
+  12%, 88% { opacity: 1; }
+  100% { transform: translateX(100%); opacity: 0; }
+}
+
+/* Golden title: a soft highlight sweeps across now and then. */
+@keyframes gold-sweep {
+  0% { background-position: 0% 50%; }
+  35%, 100% { background-position: 100% 50%; }
+}
+
+/* Paper notes floating on the evening air: a slow sway and tilt. */
+@keyframes note-float {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(var(--r0)); }
+  50% { transform: translate3d(var(--sway), -8px, 0) rotate(var(--r1)); }
+}
+
+@keyframes cta-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.035); }
+}
+
+@keyframes eq-bar {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
+/* Chapter 02's card drawings: steam curling off a momo, a heart's soft pulse. */
+@keyframes steam-rise {
+  0% { opacity: 0; transform: translateY(2px); }
+  35% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-5px); }
+}
+
+@keyframes heart-pulse {
+  0%, 100% { transform: scale(1); }
+  18% { transform: scale(1.1); }
+  36% { transform: scale(1); }
+  54% { transform: scale(1.06); }
+}
+
+/* Chapter 03: a leafy sprig swaying from its base. */
+@keyframes leaf-sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3.5deg); }
+}
+
+/* Chapter 04: a compass rose turning very slowly. */
+@keyframes compass-spin {
+  to { transform: rotate(360deg); }
+}
+
+@layer components {
+  .nila-blink {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: nila-blink 5.6s ease-in-out infinite;
+  }
+
+  .nila-breathe {
+    animation: nila-breathe 4.8s ease-in-out infinite;
+  }
+
+  .nila-sway {
+    transform-box: fill-box;
+    transform-origin: 50% 0%;
+    animation: nila-sway 6.4s ease-in-out infinite;
+  }
+
+  .butterfly-wing {
+    transform-box: view-box;
+    transform-origin: 20px 16px;
+    animation: wing-flap 0.42s ease-in-out infinite;
+  }
+
+  .scroll-cue {
+    animation: cue-drift 2.4s ease-in-out infinite;
+  }
+
+  .star-twinkle {
+    animation: star-twinkle var(--dur, 4s) ease-in-out var(--delay, 0s) infinite;
+  }
+
+  .sparkle-twinkle {
+    animation: sparkle-twinkle var(--dur, 3.2s) ease-in-out var(--delay, 0s) infinite;
+  }
+
+  .firefly {
+    animation:
+      firefly-drift var(--drift, 14s) ease-in-out var(--delay, 0s) infinite,
+      firefly-glow var(--glow, 3s) ease-in-out var(--delay, 0s) infinite;
+  }
+
+  .soft-breathe {
+    animation: soft-breathe var(--dur, 4.2s) ease-in-out infinite;
+  }
+
+  .cta-shimmer {
+    animation: cta-shimmer 4.2s ease-in-out 3.2s infinite;
+  }
+
+  .journey-light {
+    animation: journey-light 4.8s ease-in-out 3.2s infinite;
+  }
+
+  .eq-bar {
+    transform-origin: bottom;
+    animation: eq-bar var(--dur, 0.9s) ease-in-out infinite;
+  }
+
+  .gold-text {
+    background-image: linear-gradient(
+      100deg,
+      #c9973f 0%,
+      #f1d79c 18%,
+      #e3b866 34%,
+      #fff3d2 48%,
+      #e6c07a 58%,
+      #f1d79c 76%,
+      #c9973f 100%
+    );
+    background-size: 280% 100%;
+    background-position: 0% 50%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .gold-sweep {
+    animation: gold-sweep 9s ease-in-out 1.6s infinite;
+  }
+
+  .note-float {
+    transform: rotate(var(--r0));
+    animation: note-float var(--dur, 9s) ease-in-out var(--delay, 0s) infinite;
+  }
+
+  .trait-steam {
+    animation: steam-rise 2.8s ease-out infinite;
+  }
+
+  /* Pulses only while its card is under the pointer. */
+  .trait-heart {
+    transform-box: fill-box;
+    transform-origin: 50% 70%;
+  }
+
+  .group:hover .trait-heart {
+    animation: heart-pulse 1.8s ease-in-out infinite;
+  }
+
+  .leaf-sway {
+    transform-origin: 47% 100%;
+    animation: leaf-sway 7.5s ease-in-out var(--delay, 0s) infinite;
+  }
+
+  .compass-spin {
+    animation: compass-spin 90s linear infinite;
+  }
+
+  /* ── Opening: the painted background ──────────────────────────
+     The scene is a size container, so its text can be placed and
+     sized in cqh (1% of the scene's height) and stay in step with the
+     painting, which always spans the scene's full height. */
+  .landing {
+    container: landing / size;
+  }
+
+  .landing-painting {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 100%;
+  }
+
+  /* Wider than 3:5, a portrait painting can't cover the screen without
+     cutting her off. Show all of it as a centred column instead, its
+     sides dissolving into the blurred copy behind. */
+  @container landing (min-aspect-ratio: 3 / 5) {
+    .landing-painting {
+      left: 50%;
+      width: auto;
+      aspect-ratio: 1512 / 2688;
+      translate: -50% 0;
+      mask-image: linear-gradient(to right, transparent, black 11%, black 89%, transparent);
+    }
+  }
+
+  .cta-breathe {
+    animation: cta-breathe 3.6s ease-in-out 3s infinite;
+  }
+
+  /* Paper for handwritten memory notes. */
+  .paper {
+    background-color: var(--color-cream-50);
+    background-image:
+      radial-gradient(120% 90% at 10% 0%, rgb(255 255 255 / 0.9), transparent 60%),
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0 31px,
+        color-mix(in oklab, var(--color-lavender-300) 35%, transparent) 31px 32px
+      );
+  }
+
+  /* Film grain, rendered once as a static image (cheap on mobile). */
+  .grain {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nila-blink,
+  .nila-breathe,
+  .nila-sway,
+  .butterfly-wing,
+  .scroll-cue,
+  .star-twinkle,
+  .sparkle-twinkle,
+  .firefly,
+  .soft-breathe,
+  .cta-shimmer,
+  .journey-light,
+  .eq-bar,
+  .gold-sweep,
+  .note-float,
+  .cta-breathe,
+  .trait-steam,
+  .group:hover .trait-heart,
+  .leaf-sway,
+  .compass-spin {
+    animation: none !important;
+  }
+
+  /* Held still, fireflies would be bright dots across the text: dim them. */
+  .firefly {
+    opacity: 0.35;
+  }
+
+  /* Shimmer and travelling light are pure decoration: hide them when still. */
+  .cta-shimmer,
+  .journey-light {
+    display: none;
+  }
+}

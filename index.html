@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#141535" />
+    <meta name="description" content="Nila – Her Little Universe. An illustrated birthday storybook." />
+    <!-- A personal page: keep it out of search engines. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Nila – Her Little Universe</title>
+    <!-- Start fetching the opening painting before the app loads. Keep in
+         step with LANDING_ART in src/chapters/opening/landingArt.ts. -->
+    <link
+      rel="preload"
+      as="image"
+      href="%BASE_URL%images/nila-landing-bg-1080.webp"
+      imagesrcset="%BASE_URL%images/nila-landing-bg-720.webp 720w, %BASE_URL%images/nila-landing-bg-1080.webp 1080w, %BASE_URL%images/nila-landing-bg-1512.webp 1512w"
+      imagesizes="56.25vh"
+      fetchpriority="high"
+    />
+    <!-- And Nila herself (NILA_OPENING in src/character/artwork.ts). -->
+    <link
+      rel="preload"
+      as="image"
+      href="%BASE_URL%images/nila-char.png"
+      imagesrcset="%BASE_URL%images/nila-char-720.webp 720w, %BASE_URL%images/nila-char-1080.webp 1080w, %BASE_URL%images/nila-char-1440.webp 1440w"
+      imagesizes="min(108vw, 55vh)"
+      fetchpriority="high"
+    />
+  </head>
+  <body>
+    <noscript>
+      <p style="padding: 2rem; font-family: Georgia, serif; color: #fdf4e6; background: #141535">
+        This storybook needs JavaScript to turn its pages.
+      </p>
+    </noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

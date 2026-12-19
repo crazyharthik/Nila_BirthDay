@@ -1,0 +1,5 @@
+export { Nila, type NilaProps } from './Nila'
+export { NilaFigure } from './NilaFigure'
+export { NILA_ARTWORK, NILA_OPENING, NILA_PROFILE, NILA_REFERENCE, resolveNilaArtwork } from './artwork'
+export { EXPRESSIONS, NILA, OUTFITS, POSES } from './identity'
+export type { NilaAccessories, NilaExpression, NilaOutfit, NilaPose, NilaPreset } from './types'
