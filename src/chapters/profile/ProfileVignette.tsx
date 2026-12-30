@@ -1,7 +1,7 @@
 import { Clapperboard, Headphones } from 'lucide-react'
 import { type MotionValue, motion, useInView, useReducedMotion, useTransform } from 'motion/react'
 import { useRef, useState } from 'react'
-import type { ProfileVignette as Vignette } from '@/content/types'
+import type { DecoratedText, ProfileVignette as Vignette } from '@/content/types'
 import { cn } from '@/lib/cn'
 import { palette } from '@/theme/palette'
 import { TraitIcon } from './TraitIcon'
@@ -18,6 +18,10 @@ interface ProfileVignetteProps {
   className?: string
   /** The tilt it gives on hover, e.g. 'hover:rotate-[-2deg]'. */
   hoverTilt: string
+  /** Which side of her portrait it floats on (its badge lines up with that outer edge on phones). */
+  side: 'left' | 'right'
+  /** Put its badge above it on phones (where the sticker below leaves no room). */
+  badgeAboveOnPhones?: boolean
   /** Order of arrival, for the entrance stagger. */
   order: number
   sizes: string
@@ -36,8 +40,11 @@ const EASE = [0.22, 1, 0.36, 1] as const
  * steam over the momos, notes from the headphones, sparkles round the
  * books, a mystery spotlight for the film (see VignetteScenes). Still for
  * reduced-motion users.
+ *
+ * A vignette with a `badge` carries a small glass pill tucked under it,
+ * which moves with it and glows warm amber under the pointer.
  */
-export function ProfileVignette({ vignette, progress, drift, className, hoverTilt, order, sizes }: ProfileVignetteProps) {
+export function ProfileVignette({ vignette, progress, drift, className, hoverTilt, side, badgeAboveOnPhones, order, sizes }: ProfileVignetteProps) {
   const reduced = useReducedMotion()
   const y = useTransform(progress, [0, 1], [drift, -drift])
   const [stage, setStage] = useState<Stage>('webp')
@@ -48,7 +55,8 @@ export function ProfileVignette({ vignette, progress, drift, className, hoverTil
   const live = onScreen && !reduced && stage !== 'missing'
 
   return (
-    <motion.div className={cn('absolute', className)} style={reduced ? undefined : { y }}>
+    // z-10: above the notes and butterflies drifting round her, so none passes over a sticker or its badge.
+    <motion.div className={cn('absolute z-10', className)} style={reduced ? undefined : { y }}>
       <motion.div
         initial={reduced ? false : { opacity: 0, scale: 0.82 }}
         whileInView={{ opacity: 1, scale: 1 }}
@@ -92,9 +100,39 @@ export function ProfileVignette({ vignette, progress, drift, className, hoverTil
             )}
             {live && <VignetteFront id={vignette.id} />}
           </div>
+          {vignette.badge && <VignetteBadge badge={vignette.badge} side={side} above={badgeAboveOnPhones} />}
         </motion.div>
       </motion.div>
     </motion.div>
+  )
+}
+
+/**
+ * The pill under a sticker. Phones have no room beside the sticker without
+ * covering her portrait, so there it sits just beneath (or just above, if
+ * `above`), lined up near the sticker's outer edge, clear of the screen's,
+ * and wraps to two lines if it must; from `md` it's one line, centred under
+ * the sticker.
+ */
+function VignetteBadge({ badge, side, above = false }: { badge: DecoratedText; side: 'left' | 'right'; above?: boolean }) {
+  return (
+    <p
+      data-badge
+      className={cn(
+        'vignette-badge absolute w-max max-w-[8rem] rounded-full border border-[#C8A464]/50 bg-white/80 px-3 py-1 text-center text-xs leading-snug text-balance text-[#4A3319] shadow-sm backdrop-blur-sm md:top-full md:right-auto md:bottom-auto md:left-1/2 md:mt-1.5 md:mb-0 md:max-w-none md:-translate-x-1/2 md:whitespace-nowrap',
+        above ? 'bottom-full mb-1' : 'top-full mt-1',
+        side === 'left' ? 'left-1.5' : 'right-1.5',
+      )}
+    >
+      {/* The amber spotlight, shown and pulsing only under the pointer (see .vignette-badge in index.css). */}
+      <span aria-hidden className="vignette-badge-glow absolute inset-0 -z-10 rounded-full shadow-[0_0_16px_4px_var(--tw-shadow-color)] shadow-amber-300/50" />
+      {badge.emoji && (
+        <span aria-hidden className="mr-1">
+          {badge.emoji}
+        </span>
+      )}
+      {badge.text}
+    </p>
   )
 }
 

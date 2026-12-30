@@ -9,6 +9,7 @@ import '@fontsource-variable/caveat/wght.css'
 import './index.css'
 
 import App from './App'
+import { UnlockGate } from './components/layout/UnlockGate'
 
 // Dev-only model sheet at /?sheet. The branch is removed from production builds.
 const CharacterSheet = import.meta.env.DEV ? lazy(() => import('./dev/CharacterSheet')) : null
@@ -21,7 +22,10 @@ createRoot(document.getElementById('root')!).render(
         <CharacterSheet />
       </Suspense>
     ) : (
-      <App />
+      // Locked until the unlock time and the secret password (see UnlockGate.tsx); in development, /?nogate skips it.
+      <UnlockGate>
+        <App />
+      </UnlockGate>
     )}
   </StrictMode>,
 )

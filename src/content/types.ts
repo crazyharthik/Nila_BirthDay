@@ -92,6 +92,8 @@ export interface ProfileVignette {
   file: string
   /** What the picture actually shows. */
   alt: string
+  /** A small glass pill tucked under the sticker, if any. */
+  badge?: DecoratedText
 }
 
 /** The small drawing in the gold medallion on a dream card in Chapter 03. */
@@ -127,6 +129,27 @@ export interface TravelDestination {
     /** File name in public/images/travel/, without extension (see src/chapters/travel/travelArt.ts). */
     file: string
     /** What the picture actually shows. */
+    alt: string
+  }
+}
+
+/** One shared moment in Chapter 05: a titled picture. */
+/** One thing that matters to her in a partner (Chapter 05). `icon` picks the small drawing on its card. */
+export interface PartnerValue {
+  id: string
+  icon: 'music' | 'respect' | 'loyalty' | 'maturity' | 'communication' | 'equality' | 'honesty'
+  title: string
+  text: string
+}
+
+export interface PartnerMoment {
+  id: string
+  title: string
+  /** Words beneath the title, if any. */
+  text?: string
+  art: {
+    /** Base name in public/images/she_he/ (no extension). */
+    file: string
     alt: string
   }
 }

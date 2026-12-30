@@ -48,8 +48,9 @@ const LINE: Variants = {
  * them as the reader scrolls, and a ribbon of closing words.
  *
  * The page begins in the soft lavender Chapter 03 ends on, settles into
- * warm cream, drifts to lavender again, and at its foot dissolves into
- * the night sky behind the story.
+ * warm cream, and drifts to the lavender Chapter 05 begins with. Its page
+ * runs straight on into Chapter 05's, so it doesn't recede as the reader
+ * moves on (that would open a strip of sky between them).
  */
 export function ExploringSection({ chapter }: ChapterSceneProps) {
   const reduced = useReducedMotion()
@@ -58,20 +59,15 @@ export function ExploringSection({ chapter }: ChapterSceneProps) {
   const { scrollYProgress } = useScroll({ target: stackRef, offset: ['start 62%', 'end 62%'] })
 
   return (
-    <Chapter chapter={chapter}>
-      <div className="relative w-full pb-[18rem] text-ink-800">
+    <Chapter chapter={chapter} recede={false}>
+      <div className="relative w-full pb-24 text-ink-800 md:pb-28">
         {/* ── The page ───────────────────────────────────────────── */}
-        <div aria-hidden className="absolute inset-x-0 top-0 bottom-[14rem] -z-20 bg-gradient-to-b from-[#FDF9F2] via-[#FAF3F9] to-[#F2E9F7]">
+        <div aria-hidden className="absolute inset-0 -z-20 bg-gradient-to-b from-[#FDF9F2] via-[#FAF3F9] to-[#F2E9F7]">
           <div className="absolute inset-0" style={{ background: WASHES }} />
           {/* Picks up the lavender Chapter 03 ends on, so the two pages meet without a seam (over the washes, so none tints the join). */}
           <div className="absolute inset-x-0 top-0 h-80 bg-[linear-gradient(to_bottom,#f2e9f7,rgb(243_234_246/0.82)_22%,rgb(246_239_246/0.45)_55%,rgb(250_244_246/0))]" />
           <Fireflies tone="day" count={14} mobileCount={8} sizeRange={[3, 7]} wander={34} yRange={[4, 96]} seed={0x0c04} />
         </div>
-        {/* The foot of the page fades into the night sky behind the story. */}
-        <div
-          aria-hidden
-          className="absolute inset-x-0 bottom-0 -z-20 h-[14rem] bg-[linear-gradient(to_bottom,#f2e9f7,rgb(242_233_247/0.55)_45%,rgb(242_233_247/0))]"
-        />
 
         {/* ── Heading ────────────────────────────────────────────── */}
         <div className="relative">

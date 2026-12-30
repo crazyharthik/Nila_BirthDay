@@ -205,6 +205,28 @@
   to { transform: rotate(360deg); }
 }
 
+/* Chapter 06: the wax seal's warm halo breathing out, and a glint passing over the wax. */
+@keyframes seal-halo {
+  0% { opacity: 0.7; transform: scale(0.9); }
+  70%, 100% { opacity: 0; transform: scale(1.4); }
+}
+@keyframes seal-glint {
+  0%, 55% { transform: translateX(-140%) rotate(18deg); }
+  85%, 100% { transform: translateX(260%) rotate(18deg); }
+}
+
+/* The unlock gate: a letter box gives a small happy hop as it fills. */
+@keyframes gate-box-pop {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.1); }
+}
+
+/* Chapter 02: the amber spotlight round a sticker's badge, breathing under the pointer. */
+@keyframes badge-spotlight {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
 @layer components {
   .nila-blink {
     transform-box: fill-box;
@@ -313,6 +335,33 @@
     animation: compass-spin 90s linear infinite;
   }
 
+  .seal-halo {
+    animation: seal-halo 2.8s ease-out infinite;
+  }
+
+  .seal-glint {
+    animation: seal-glint 4.6s ease-in-out infinite;
+  }
+
+  .gate-box-filled {
+    animation: gate-box-pop 0.3s ease-out;
+  }
+
+  /* The glow sits behind the pill's words, hidden until the pointer arrives. */
+  .vignette-badge {
+    isolation: isolate;
+  }
+
+  .vignette-badge-glow {
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+
+  .vignette-badge:hover .vignette-badge-glow {
+    opacity: 1;
+    animation: badge-spotlight 1.8s ease-in-out infinite;
+  }
+
   /* ── Opening: the painted background ──────────────────────────
      The scene is a size container, so its text can be placed and
      sized in cqh (1% of the scene's height) and stay in step with the
@@ -385,7 +434,11 @@
   .trait-steam,
   .group:hover .trait-heart,
   .leaf-sway,
-  .compass-spin {
+  .compass-spin,
+  .vignette-badge:hover .vignette-badge-glow,
+  .seal-halo,
+  .seal-glint,
+  .gate-box-filled {
     animation: none !important;
   }
 

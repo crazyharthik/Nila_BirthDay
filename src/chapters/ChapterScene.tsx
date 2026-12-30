@@ -3,6 +3,8 @@ import { ChapterPlaceholder } from './ChapterPlaceholder'
 import { HerDreamsCareer } from './dreams/HerDreamsCareer'
 import { LifeJourneyTimeline } from './life-journey/LifeJourneyTimeline'
 import { OpeningScene } from './opening/OpeningScene'
+import { ClosingLetter } from './letter/ClosingLetter'
+import { PartnerOfEquals } from './partner/PartnerOfEquals'
 import { CharacterProfile } from './profile/CharacterProfile'
 import { ExploringSection } from './travel/ExploringSection'
 import type { ChapterSceneProps } from './types'
@@ -18,6 +20,8 @@ const SCENES: Partial<Record<string, ComponentType<ChapterSceneProps>>> = {
   'chapter-02-profile': CharacterProfile,
   'chapter-03-dreams': HerDreamsCareer,
   'chapter-04-travel': ExploringSection,
+  'chapter-05-partner': PartnerOfEquals,
+  'chapter-06-letter': ClosingLetter,
 }
 
 export function ChapterScene(props: ChapterSceneProps) {

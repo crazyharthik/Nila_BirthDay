@@ -10,7 +10,11 @@ An illustrated birthday storybook for Nila. It is a scroll-driven story in chapt
 
 **Chapter 03 (Her Dreams) is built** after that: three dreams in framed storybook cards (PG and higher studies, becoming a teacher, being financially independent), a golden dotted path that draws itself behind them as you scroll, and closing words on a cream-and-gold ribbon.
 
-**Chapter 04 (Exploring India & Beyond) is built** after that: four postcards (Lakshadweep, Kashmir, Manali, International), each with a live animation over its picture (gulls, falling snow, mountain air, a plane climbing into a golden evening), and a golden dashed flight path with little planes that draws itself between them as you scroll. Chapters are added one at a time.
+**Chapter 04 (Exploring India & Beyond) is built** after that: four postcards (Lakshadweep, Kashmir, Manali, International), each with a live animation over its picture (gulls, falling snow, mountain air, a plane climbing into a golden evening), and a golden dashed flight path with little planes that draws itself between them as you scroll.
+
+**Chapter 05 (A Partner of Equals)** follows: a concert card (Nila and her partner in front of sweeping stage lights), two cooking days side by side, a weekend getaway, an evening of songs and honest talks, seven small cards on how her life partner should be, and closing words on a gold-edged ribbon.
+
+**Chapter 06 (A Letter for the Journey Ahead) closes the story**: a cream envelope sealed with golden wax. Tapping the seal lifts the flap and slides out a letter for her; beneath it, a way back to the start and a way to seal it up again, then one last line before the page fades into the night sky. Chapters are added one at a time.
 
 ## Run it
 
@@ -22,6 +26,22 @@ npm run lint
 ```
 
 Dev-only model sheet with the reference illustration and the drawn SVG character in every pose, expression and outfit: `http://localhost:5173/?sheet`.
+
+The site opens behind the unlock gate (below). To work on the story in development, skip it with `http://localhost:5173/?nogate`; production builds don't have this shortcut.
+
+## The unlock gate
+
+The whole site waits behind a full-screen gate (`src/components/layout/UnlockGate.tsx`, wrapped round `<App />` in `src/main.tsx`). The story isn't rendered until the gate opens.
+
+- **Until 11:50 PM IST on January 7, 2027** there is only the title, "For Your Eyes Only", a live countdown (days, hours, minutes, seconds) to **12:00 AM IST on January 8, 2027**, and one line beneath it. The numbers roll into place each second, and butterflies, gold dust and sparkles drift behind.
+- **The line under the countdown changes with the time left** (`subtitleFor` and `SUBTITLES`): more than 24 hours, "The countdown has begun…"; from 24 hours down to 1 hour, "Almost there…"; the last hour, "Getting so close…"; the last minute, "Hold on…"; from 12:00 AM on, "It’s time! Enter the password…". Each switch happens on its own, as the countdown reaches it.
+- **In the last 10 minutes** four password boxes appear, one per letter. Typing moves from box to box, Backspace and the arrow keys step back and forth, pasting fills them all, and the password is checked as soon as the last box is filled (or with Unlock). Capitals and spaces don't matter. The eye button shows the letters.
+- **Wrong password:** the boxes shake, empty, and a soft message asks her to try again.
+- **Right password before midnight:** a warm message says so and the countdown carries on; at zero the gate opens by itself.
+- **Right password at or after midnight:** the gate fades away and the story begins.
+- Once opened, a refresh in the same tab doesn't ask again (`sessionStorage`, key `nila-unlocked`).
+
+The password (`SECRET_PASSWORD`), the opening moment (`UNLOCK_TIME`), how early the boxes appear (`ENTRY_OPENS`) and the gate's words are constants at the top of the file. The password ships in the site's JavaScript and in this public repo, so the gate keeps the surprise, not a secret: anyone who reads the code can find it, and a device's clock can be set forward. With reduced motion nothing moves: no butterflies, rolling numbers, shake or hop.
 
 ## Stack
 
@@ -68,7 +88,8 @@ src/
     profile/              Chapter 02, who she is
       CharacterProfile.tsx     The scene: page colours, heading, then the parts below
       ProfileHero.tsx          Her portrait, and where each vignette floats round her
-      ProfileVignette.tsx      One small illustration on a round wash (or a stand-in)
+      ProfileVignette.tsx      One small illustration on a round wash (or a stand-in),
+                               with its badge if it has one
       VignetteScenes.tsx       Each one's live layer (steam, notes, sparkles, spotlight)
       TraitCards.tsx           The four storybook cards (tilt and sheen under a mouse)
       TraitIcon.tsx            The cards' little drawings
@@ -90,6 +111,22 @@ src/
       flightPath.ts            The path's geometry (pure functions)
       TravelDecor.tsx          Compass roses, paper airplanes, the plane silhouette
       travelArt.ts             Where the pictures live
+    partner/              Chapter 05, a partner of equals
+      PartnerOfEquals.tsx      The scene: page colours, heading, cards, closing words
+      PartnerCard.tsx          The glass card and gold frame all four cards share;
+                               MomentCard, one framed picture (living scene) with its title
+      ConcertCard.tsx          The concert: video (or stage lights), the two of them on
+                               top, the sound toggle, play/pause by visibility
+      ConcertStage.tsx         The animated stage lights shown until a video is added
+      PartnerScenes.tsx        The live layer over each picture (steam, fireflies)
+      ValuesGrid.tsx           "How Her Life Partner Should Be": its header and the
+                               seven small value cards
+      partnerArt.ts            Where the pictures live
+    letter/               Chapter 06, the closing letter
+      ClosingLetter.tsx        The scene: page colours, heading, envelope, last line
+      WaxSealEnvelope.tsx      The envelope (flap, folds, lining), opening and closing,
+                               the letter and the two buttons beneath it
+      WaxSeal.tsx              The golden wax seal with her initial
     ChapterPlaceholder.tsx  Empty anchor for a chapter not built yet
     ChapterScene.tsx      Chapter id → scene registry
 
@@ -97,7 +134,7 @@ src/
     story/                Chapter (transitions, parallax), ChapterHeading, MemoryNote,
                           RevealText, PortraitArch, Parallax, ScrollHint;
                           LivingSceneFrame (a framed picture, always sharp and still,
-                          with its small live layer, Chapters 01, 03 and 04);
+                          with its small live layer, Chapters 01, 03, 04 and 05);
                           sceneEffects (the shared butterfly, bird, rain, snow-breeze,
                           steam, note, sparkle and glow pieces those layers use);
                           useScrollDrawnPath (a path drawn as you scroll,
@@ -108,9 +145,10 @@ src/
                           Fireflies (also used as gold dust), Butterfly /
                           FlyingButterfly, Floating
     decor/                Sparkle, Crescent, CrescentMoon, JasmineFlower, Flourish;
-                          RibbonCallout (closing words on a ribbon, Chapters 02 to 04)
+                          RibbonCallout (closing words on a ribbon, Chapters 02 to 05)
     layout/               StoryProgress (progress bar + chapter rail), MusicToggle,
-                          SkipLink, StoryFooter
+                          SkipLink, StoryFooter, UnlockGate (the countdown and
+                          password gate in front of the whole site)
 
   story/                  Which chapter is active (two contexts: state and actions)
   theme/                  palette.ts (mirrors the CSS tokens), moods.ts (sky per chapter)
@@ -132,6 +170,11 @@ public/images/travel/     Chapter 04's pictures: travel-lakshadweep / travel-kas
                           WebP 640/960/1280/1600 px)
 public/images/study/      Chapter 03's pictures: dream-pg-studies / dream-teacher /
                           dream-independent.png (16:9 masters, WebP 640/960/1280/1600 px)
+public/images/she_he/     Chapter 05's pictures: partner-day1-he-cooks / partner-day2-she-cooks /
+                          partner-weekend-getaway / partner-singing-talks.png
+                          (16:9 masters) and
+                          concert-couple-overlay.png (a transparent cut-out),
+                          all with WebP 640/960/1280/1600 px
 public/art/nila/          Web-sized illustrations (WebP, 640/960/1280 px)
 scripts/webp.py           Makes WebP sizes from a PNG (needs Pillow)
 ```
@@ -214,6 +257,8 @@ python3 scripts/webp.py public/images/her_char/mini-movies.png 320 480 640
 
 Positions and sizes are in `PLACEMENT` in `ProfileHero.tsx`. If a small picture is missing, a dashed circle with a matching icon stands in for it.
 
+**Badges.** Each small picture carries a frosted glass pill with a short label: "🥟 Momo Lover", "🎧 Soft Songs on Loop", "📚 Total Paddips" and "🕵️‍♀️ Suspense & Thriller Buff". Change them in the `badge` (`{ text, emoji }`) of each entry in `PROFILE.vignettes`; leave `badge` out for none. From tablets up each pill is one line, centred under its sticker. Phones have no room beside the stickers without covering her portrait, so there each pill sits near the sticker's outer edge, wrapping to two lines if it must; the music's goes above its sticker (the movies sit just below it), and the momos and books stand a little further apart than on larger screens so the momos' pill fits between them (`PLACEMENT` in `ProfileHero.tsx`). The pills move with their stickers, and under a mouse a warm amber spotlight pulses round each (steady, not pulsing, with reduced motion).
+
 **How it moves:**
 
 - **Heading:** the eyebrow, the title and the subtitle rise in one after another.
@@ -280,13 +325,61 @@ The live animations are placed on these paintings: the gulls fly above her head,
 - **Performance:** the live animations move only `transform` and `opacity`, which the browser runs off the main thread.
 - **Reduced motion:** the whole path is shown, and nothing moves.
 
-The page starts in the lavender Chapter 03 ends on, and its foot dissolves into the night sky above the footer.
+The page starts in the lavender Chapter 03 ends on, and runs on into Chapter 05 (`recede={false}`).
+
+## Chapter 05: a partner of equals
+
+The words are in `PARTNER` in `src/content/story.ts` (the title, "A Partner of Equals", is the chapter's entry in `CHAPTERS`), exactly as given; change them there. The pictures are in `public/images/she_he/`:
+
+| Card | File | Live animation over it |
+| --- | --- | --- |
+| The Sooraj Santhosh Concert | `concert-couple-overlay.png` (cut-out) | The two of them sway gently in front of the concert; see below |
+| Day 1: He Cooks | `partner-day1-he-cooks.png` | Steam from the wok and from her cup |
+| Day 2: She Cooks | `partner-day2-she-cooks.png` | Steam from the pot |
+| Weekend Getaway | `partner-weekend-getaway.png` | Fireflies among the plants at either end of the balcony, a wisp of steam from the bowl on the table |
+| Melodies & Honest Talks | `partner-singing-talks.png` | Steam from both cups of tea, gold notes from his song drifting up through the sky between them |
+
+**The concert video.** No video has been added yet, so the concert card shows animated stage lights (beams sweeping from the rig, crowd lights twinkling, gold notes rising) behind the two of them. To use a real clip, put it at `public/videos/concert.mp4` and set:
+
+```ts
+// src/content/story.ts, in PARTNER.concert
+video: 'videos/concert.mp4',
+```
+
+The clip then plays muted and looped behind the cut-out, only while the card is on screen, and a sound toggle appears in its top-right corner. If the file fails to load, the stage lights come back. Keep it short (10 to 20 seconds) and small (a few MB, H.264, 1280 px wide is plenty).
+
+**To replace a picture,** save the new PNG over the old one, then run:
+
+```bash
+python3 scripts/webp.py public/images/she_he/partner-day1-he-cooks.png 640 960 1280 1600
+```
+
+The steam and fireflies are placed on these paintings; a replacement may need the positions in `PartnerScenes.tsx` adjusted.
+
+**How Her Life Partner Should Be.** Under the illustrated cards: an eyebrow ("The Kind of Love She Deserves"), the title, a short intro line, then seven small glass cards (`PARTNER.values` in `story.ts`, each with a gold Lucide drawing chosen by its `icon`) arriving one after another, 0.08 s apart. One column on phones, two on tablets, three on desktops; the seventh card, alone on the last row, is centred at the same width as the others. Under a mouse a card lifts 2 px. The title's `#9A6F32` passes WCAG AA because it is large text (24 px and up).
+
+**How it moves:** each card rises into place as it scrolls into view. The pictures stay sharp and still; their live layers play only while they are on screen, and only `transform` and `opacity` are animated. With reduced motion, nothing moves.
+
+The page starts in the lavender Chapter 04 ends on, and runs on into Chapter 06 (`recede={false}`).
+
+## Chapter 06: a letter for the journey ahead
+
+The words are in `LETTER` in `src/content/story.ts` (the title is the chapter's entry in `CHAPTERS`), exactly as given; change them there, including the initial pressed into the seal (`sealInitial`).
+
+**How it works:**
+
+- **Sealed:** a cream envelope with gold fold lines and a golden wax seal, a warm halo breathing out round the seal and a glint passing over it now and then, with gold dust and soft lavender light round the envelope. "✨ Tap to Open Seal" sits under the seal. The seal is a real button (keyboard and screen readers reach it); a tap anywhere on the envelope opens it too.
+- **Opening:** the seal lifts away, the flap swings up over the top edge to show its lavender lining, and the letter slides up out of the envelope and settles over it (0.7 s, easing out). Keyboard focus moves to the letter. Room is kept above the envelope for the lifted flap, so nothing on the page jumps.
+- **Beneath the letter:** "Replay the Story ↑" scrolls smoothly back to the opening (focus goes there too); "Close Envelope" folds the letter away, swings the flap shut, brings the seal back and scrolls the envelope back into view, with focus on the seal.
+- **The last line** sits under the envelope either way, and the page's foot dissolves into the night sky above the footer.
+- **Performance:** only `transform` and `opacity` animate. Scroll-linked effects are refreshed after the page grows or shrinks.
+- **Reduced motion:** the envelope opens and closes at once, the scrolls jump, and the seal holds still.
 
 ## Content rules
 
 - **No invented memories.** Every memory note starts as `placeholder: true` in `content/story.ts`. Replace the text with real words from people who know Nila, then remove the flag. In development, placeholder notes have a dashed outline and a "placeholder" badge so none slip through.
 - Her birthday date is `STORY.birthday` (December 8, 2007, as her family gave it).
-- This is a birthday storybook about Nila, not a proposal or confession. Keep the tone celebratory and about her.
+- This is a birthday storybook about Nila, not a proposal or confession. Keep the tone celebratory and about her. Chapter 05 (A Partner of Equals) shows her with her partner because it was asked for; it is about respect, laughter and sharing, and the partner is never named.
 
 ## Background music
 
@@ -300,8 +393,8 @@ The toggle in the top-right corner then appears for everyone. The file is only d
 
 ## Building the next chapter
 
-1. Add the chapter's entry to `CHAPTERS` in `content/story.ts` (e.g. `chapter-05`), then create `src/chapters/<name>/<Name>Scene.tsx` taking `ChapterSceneProps`.
-2. Wrap it in `<Chapter chapter={chapter}>`. That gives you the entrance transition, the ease-out exit, active-chapter tracking and parallax for anything inside `<Parallax depth={…}>`. If the new chapter should continue Chapter 04's page, end Chapter 04 in the new chapter's first colour instead of the night sky and give it `recede={false}`, as Chapters 01 to 03 do.
+1. Add the chapter's entry to `CHAPTERS` in `content/story.ts` (e.g. `chapter-07`), then create `src/chapters/<name>/<Name>Scene.tsx` taking `ChapterSceneProps`.
+2. Wrap it in `<Chapter chapter={chapter}>`. That gives you the entrance transition, the ease-out exit, active-chapter tracking and parallax for anything inside `<Parallax depth={…}>`. If the new chapter should continue Chapter 06's page, end Chapter 06 in the new chapter's first colour instead of the night sky and give it `recede={false}`, as Chapters 01 to 05 do.
 3. Use `<NilaFigure {...chapter.nila} />` for the character, usually inside `<PortraitArch>` with `fill`. Change her pose or outfit in `content/story.ts`, not in the scene. Until art exists for that pose and outfit, the reference illustration is shown (see `docs/CHARACTER_BIBLE.md` for adding art).
 4. Register the scene in `chapters/ChapterScene.tsx`.
 

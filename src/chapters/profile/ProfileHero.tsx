@@ -15,30 +15,43 @@ import { ProfileVignette } from './ProfileVignette'
 const EASE = [0.22, 1, 0.36, 1] as const
 
 /**
- * Where each vignette floats round her (phones first, then `md`), how far
- * it drifts against the scroll, and its tilt on hover: the momos and,
+ * Where each vignette floats round her (phones first, then `md`), which
+ * side of her it's on, how far it drifts against the scroll, and its tilt
+ * on hover: the momos and,
  * lower, the books on her left; the music and, lower, the movies on her right.
+ * On phones the momos and books sit a little further apart, so the momos'
+ * badge fits between them. The upper two sit a layer above the lower two,
+ * so a badge hanging down past a lower sticker's edge still takes the pointer.
  */
-const PLACEMENT: Record<Vignette['id'], { className: string; drift: number; hoverTilt: string }> = {
+const PLACEMENT: Record<
+  Vignette['id'],
+  { className: string; drift: number; hoverTilt: string; side: 'left' | 'right'; badgeAboveOnPhones?: boolean }
+> = {
   momos: {
-    className: 'left-[1%] top-[29%] w-[29%] md:left-[6%] md:top-[18%] md:w-[11rem] lg:left-[9%] lg:w-[12rem]',
+    className: 'z-20 left-[1%] top-[27%] w-[29%] md:left-[6%] md:top-[18%] md:w-[11rem] lg:left-[9%] lg:w-[12rem]',
     drift: 26,
     hoverTilt: 'hover:rotate-[-2deg]',
+    side: 'left',
   },
   music: {
-    className: 'right-[1%] top-[22%] w-[29%] md:right-[6%] md:top-[13%] md:w-[11rem] lg:right-[9%] lg:w-[12rem]',
+    className: 'z-20 right-[1%] top-[22%] w-[29%] md:right-[6%] md:top-[13%] md:w-[11rem] lg:right-[9%] lg:w-[12rem]',
     drift: 40,
     hoverTilt: 'hover:rotate-[2deg]',
+    side: 'right',
+    // On phones the movies sit just below, so its badge goes above, where only notes float.
+    badgeAboveOnPhones: true,
   },
   books: {
-    className: 'left-[2%] top-[61%] w-[28%] md:left-[13%] md:top-[57%] md:w-[10rem] lg:left-[16%] lg:w-[11rem]',
+    className: 'left-[2%] top-[68%] w-[28%] md:left-[13%] md:top-[57%] md:w-[10rem] lg:left-[16%] lg:w-[11rem]',
     drift: 18,
     hoverTilt: 'hover:rotate-[-1.5deg]',
+    side: 'left',
   },
   movies: {
     className: 'right-[2%] top-[54%] w-[28%] md:right-[12%] md:top-[52%] md:w-[10rem] lg:right-[15%] lg:w-[11rem]',
     drift: 32,
     hoverTilt: 'hover:rotate-[1.5deg]',
+    side: 'right',
   },
 }
 
@@ -63,8 +76,9 @@ export function ProfileHero({ preset }: { preset: NilaPreset }) {
   const reduced = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: stage, offset: ['start end', 'end start'] })
 
+  // mb-6 on phones: room beneath for the lower stickers' badges.
   return (
-    <div ref={stage} className="relative isolate mx-auto w-full max-w-[26rem] md:max-w-[54rem]">
+    <div ref={stage} className="relative isolate mx-auto mb-6 w-full max-w-[26rem] md:mb-0 md:max-w-[54rem]">
       {/* The wash she stands on. */}
       <Parallax depth={0.12} className="absolute inset-x-0 top-[-6%] -z-10 flex justify-center">
         <WatercolorBloom className="w-[118%] max-w-none shrink-0 md:w-[44rem]" />

@@ -358,8 +358,8 @@ export type Flight =
 
 export interface FlutterSpec {
   flight: Flight
-  /** Wingspan, cqw. */
-  size: number
+  /** Wingspan: cqw (a number), or any CSS length (a string, such as '2rem', for a layer that covers a whole screen). */
+  size: number | string
   /** Seconds per loop or crossing (a crossing waits `delay` off-picture first). */
   dur: number
   delay?: number
@@ -392,7 +392,7 @@ export function Flutters({ flights }: { flights: readonly FlutterSpec[] }) {
             animate={{ transform: path }}
             transition={{ duration: b.dur, delay: b.delay ?? 0, repeat: Infinity, ease: 'linear' }}
           >
-            <div className="absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2" style={{ width: `${b.size}cqw` }}>
+            <div className="absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2" style={{ width: typeof b.size === 'number' ? `${b.size}cqw` : b.size }}>
               <motion.div
                 initial={{ transform: `translate3d(0, 0, 0) rotate(${heading - 12}deg)` }}
                 animate={{

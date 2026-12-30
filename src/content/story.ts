@@ -5,16 +5,7 @@
  * RULE: no invented memories. Real memories come from the people who
  * know Nila; anything marked `placeholder: true` is a stand-in.
  */
-import type {
-  ChapterContent,
-  DecoratedText,
-  DreamMilestone,
-  JourneyStep,
-  LifeMilestone,
-  ProfileTrait,
-  ProfileVignette,
-  TravelDestination,
-} from './types'
+import type { ChapterContent, DecoratedText, DreamMilestone, JourneyStep, LifeMilestone, PartnerMoment, PartnerValue, ProfileTrait, ProfileVignette, TravelDestination } from './types'
 
 export const STORY = {
   title: 'Nila',
@@ -102,6 +93,24 @@ export const CHAPTERS: ChapterContent[] = [
     id: 'chapter-04-travel',
     kicker: 'Chapter 04',
     title: 'Exploring India & Beyond',
+    // Its page flows straight into Chapter 05's, so the sky stays hidden here.
+    mood: 'midnight',
+    transition: 'none',
+    notes: [],
+  },
+  {
+    id: 'chapter-05-partner',
+    kicker: 'Chapter 05',
+    title: 'A Partner of Equals',
+    // Its page flows straight into Chapter 06's, so the sky stays hidden here.
+    mood: 'midnight',
+    transition: 'none',
+    notes: [],
+  },
+  {
+    id: 'chapter-06-letter',
+    kicker: 'Chapter 06',
+    title: 'A Letter for the Journey Ahead',
     // The sky shows where the page dissolves at its foot, and under the footer.
     mood: 'midnight',
     transition: 'none',
@@ -196,22 +205,26 @@ export const PROFILE = {
       id: 'momos',
       file: 'mini-momos',
       alt: 'Illustration: Nila laughing as she lifts a steamed momo with chopsticks from a bamboo steamer, a bowl of red chutney beside it.',
+      badge: { text: 'Momo Lover', emoji: '🥟' },
     },
     {
       id: 'music',
       file: 'mini-music',
       alt: 'Illustration: Nila, eyes closed and smiling softly, holding over-ear headphones to her ears as golden music notes float around her.',
+      badge: { text: 'Soft Songs on Loop', emoji: '🎧' },
     },
     {
       id: 'books',
       file: 'mini-books',
       alt: 'Illustration: Nila laughing as she hugs a stack of books, with glowing gold stars all around her.',
+      badge: { text: 'Total Paddips', emoji: '📚' },
     },
     {
       id: 'movies',
       file: 'mini-movies',
       // She loves crime investigation and suspense movies (from her family).
       alt: 'Illustration: Nila sitting cross-legged against a cushion with a bowl of popcorn, wide-eyed at a film, with a magnifying glass, a detective’s silhouette, a question mark, a clapperboard and a film reel floating around her. She loves crime investigation and suspense movies.',
+      badge: { text: 'Suspense & Thriller Buff', emoji: '🕵️‍♀️' },
     },
   ] satisfies ProfileVignette[],
   traits: [
@@ -232,7 +245,7 @@ export const PROFILE = {
       id: 'little-joys',
       icon: 'momoNote',
       title: 'Little Joys',
-      text: 'Loves North Indian food, paneer momos, soft music & crime investigation and suspense movies.',
+      text: 'Loves North Indian food, paneer momos, soft music, and getting hooked on gripping crime investigation & suspense thriller movies.',
     },
     {
       id: 'quiet-strength',
@@ -344,4 +357,110 @@ export const TRAVEL = {
   ] satisfies TravelDestination[],
   /** Framed by the emoji on both sides. */
   callout: { text: 'Ready for every new horizon, every path, and every dream.', emoji: '✨' } satisfies DecoratedText,
+} as const
+
+/**
+ * Chapter 05: a partner of equals, in the words given. Keep the words
+ * exactly as given; nothing here may be invented or embellished.
+ * Pictures live in public/images/she_he/ (see src/chapters/partner/partnerArt.ts).
+ */
+export const PARTNER = {
+  /** Shown in capitals by CSS, so screen readers say words, not letters. */
+  eyebrow: { text: `${STORY.title} – ${STORY.subtitle}`, emoji: '✨' } satisfies DecoratedText,
+  subtitle: 'Respect, laughter, and sharing every little moment.',
+  concert: {
+    title: 'The Sooraj Santhosh Concert',
+    text: 'Lost in the magic of live music under warm stage lights—and beside her, someone who simply loves watching her smile.',
+    /**
+     * The concert video, as a path under public/ (e.g. 'videos/concert.mp4'),
+     * or null. Until one is added, an animated stage-light scene plays
+     * behind the two of them instead.
+     */
+    video: null as string | null,
+    overlay: {
+      file: 'concert-couple-overlay',
+      alt: 'Illustration: Nila, in a peach kurta, and a young man in an olive shirt, seen from behind, holding hands and smiling at each other.',
+    },
+  },
+  days: [
+    {
+      id: 'he-cooks',
+      title: 'Day 1: He Cooks',
+      art: {
+        file: 'partner-day1-he-cooks',
+        alt: 'Illustration: a young man in a dark apron smiling as he stirs a pan on the stove, while Nila, in a pink kurta, sits at the kitchen counter with a cup of tea, smiling back, in a warm kitchen with plants at the window.',
+      },
+    },
+    {
+      id: 'she-cooks',
+      title: 'Day 2: She Cooks',
+      art: {
+        file: 'partner-day2-she-cooks',
+        alt: 'Illustration: Nila, in a pink kurta and a flowered apron, smiling as she stirs a steaming pot on the stove, while the young man beside her chops carrots and tomatoes, in a warm kitchen at dusk.',
+      },
+    },
+  ] satisfies PartnerMoment[],
+  getaway: {
+    id: 'getaway',
+    title: 'Weekend Getaway',
+    art: {
+      file: 'partner-weekend-getaway',
+      alt: 'Illustration: Nila, in a yellow kurta and cream dupatta, and the young man, in an olive shirt, laughing together over dinner at a candlelit table on a wooden balcony strung with lights, with green hills and a golden sunset behind them.',
+    },
+  } satisfies PartnerMoment,
+  /** Evenings of songs and tea, under the getaway card. */
+  evenings: {
+    id: 'singing-talks',
+    title: 'Melodies & Honest Talks',
+    text: 'Evenings filled with his soft songs, warm tea, and open, honest conversations—where both feel truly heard, respected, and safe.',
+    art: {
+      file: 'partner-singing-talks',
+      alt: 'Illustration: on a balcony strung with fairy lights at dusk, the young man, in a sage-green shirt, sings and plays an acoustic guitar while Nila, in a pink kurta, rests her chin on her hand and smiles as she listens. Two cups of tea, a plate of biscuits and a notebook sit on the table between them, and music notes drift across the evening sky.',
+    },
+  } satisfies PartnerMoment,
+  /** How her life partner should be, under the illustrated cards. `icon` names the small drawing on each card. */
+  values: {
+    eyebrow: 'The Kind of Love She Deserves',
+    heading: 'How Her Life Partner Should Be',
+    intro: 'Not perfection—just a genuine soul who walks beside her as an equal.',
+    items: [
+      { id: 'sings', icon: 'music', title: 'Sings from the Heart', text: 'Someone who sings well and fills quiet evenings with warmth and music.' },
+      { id: 'respect', icon: 'respect', title: 'Deep Respect', text: 'Respects her dreams, boundaries, and individuality in every room.' },
+      { id: 'loyalty', icon: 'loyalty', title: 'Unwavering Loyalty', text: 'Loyal, trustworthy, and steady through every high and low.' },
+      { id: 'maturity', icon: 'maturity', title: 'Mature & Calm', text: 'Mature enough to handle tough situations with patience, grace, and understanding.' },
+      { id: 'communication', icon: 'communication', title: 'Open Communication', text: 'Always open to talk things through honestly—never silent, never dismissive.' },
+      {
+        id: 'equality',
+        icon: 'equality',
+        title: 'True Equality at Home',
+        text: 'Divides every responsibility and household chore equally. Home is a team effort, never just a woman’s job.',
+      },
+      { id: 'honesty', icon: 'honesty', title: 'Honest Above All', text: 'Completely genuine, transparent, and honest in every word and promise.' },
+    ] satisfies PartnerValue[],
+  },
+  /** Framed by the emoji on both sides. */
+  callout: {
+    text: 'Here is to every dream you chase, every place you see, and a love built on equality, patience, and respect.',
+    emoji: '✨',
+  } satisfies DecoratedText,
+} as const
+
+/** Chapter 06: the closing letter, sealed in an envelope until she opens it. Words exactly as given. */
+export const LETTER = {
+  /** Framed by the emoji on both sides. */
+  eyebrow: { text: 'One Last Chapter', emoji: '✨' } satisfies DecoratedText,
+  subtitle: 'A quiet note waiting just for you. Tap the golden wax seal to open.',
+  /** The initial pressed into the wax. */
+  sealInitial: 'N',
+  sealLabel: { text: 'Tap to Open Seal', emoji: '✨' } satisfies DecoratedText,
+  greeting: 'Dear Nila,',
+  paragraphs: [
+    'May all your wishes come true — every single one you carry quietly in your heart. May you graduate with pride, step into your own classroom and inspire young minds, stand strong on your own two feet, and collect memories from Lakshadweep to Kashmir, Manali, and far beyond.',
+    'May your days always be filled with warm paneer momos, soft music, thrilling suspense movies, and genuine laughter. And whenever love walks into your life, may it be someone who sings from the heart, respects your dreams, stays fiercely loyal, talks openly with honesty, and shares every responsibility with you as a true equal.',
+    'Always keep shining, stay grounded, and never settle for less than the peace and respect you deserve.',
+  ],
+  signOff: ['With warmth & endless good wishes,', '— Always cheering for you ✨'],
+  replay: 'Replay the Story',
+  close: 'Close Envelope',
+  closingLine: '“To every dream you’re building, and the peaceful journey ahead.”',
 } as const
